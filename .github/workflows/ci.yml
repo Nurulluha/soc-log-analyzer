@@ -1,0 +1,52 @@
+name: SOC Log Analyzer CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build test image and run pytest
+        run: |
+          docker build --target test -t soc-log-analyzer:test .
+          docker run --rm soc-log-analyzer:test
+
+      - name: Build runtime image
+        run: docker build --target runtime -t soc-log-analyzer:ci .
+
+      - name: Verify non-root user, removed pip, and CLI detections
+        run: |
+          UID_VAL=$(docker run --rm --entrypoint id soc-log-analyzer:ci -u)
+          echo "Runtime UID: $UID_VAL"
+          test "$UID_VAL" -ne 0
+          if docker run --rm --entrypoint python soc-log-analyzer:ci -m pip --version >/dev/null 2>&1; then
+            echo "ERROR: pip should not be present in the runtime image"
+            exit 1
+          fi
+          OUTPUT=$(docker run --rm soc-log-analyzer:ci)
+          echo "$OUTPUT"
+          echo "$OUTPUT" | grep -q "SSH_BRUTE_FORCE"
+          echo "$OUTPUT" | grep -q "POST_BRUTE_FORCE_SUCCESS"
+          echo "$OUTPUT" | grep -q "SSH_PASSWORD_SPRAYING"
+
+      - name: Scan runtime image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "soc-log-analyzer:ci"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL,HIGH"
