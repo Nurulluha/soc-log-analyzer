@@ -25,3 +25,13 @@ Build and run unit tests:
 ```bash
 docker build --target test -t soc-log-analyzer:test .
 docker run --rm soc-log-analyzer:test
+## Author & AI-Assisted Development
+
+Maintained by **Luha** ([@Nurulluha](https://github.com/Nurulluha)) — original repository: [`Nurulluha/soc-log-analyzer`](https://github.com/Nurulluha/soc-log-analyzer).
+
+AI assistance was used for brainstorming, pipeline drafting, and troubleshooting. Every command, container hardening decision, and CI gate was reviewed, executed, and verified before merging via pull request:
+- Verified multi-stage Docker isolation (`pytest` isolated to `test`; `pip` removed and non-root `appuser` enforced in `runtime`).
+- Pinned Trivy in the declarative `Jenkinsfile` and used single-quoted `sh` blocks so environment variables are read by the shell rather than Groovy string interpolation.
+- Confirmed automated GitHub Actions checks passed on PR #1 prior to merging into `main`.
+
+© 2026 Luha. If you reference or adapt this project, please credit the original author and repository.
