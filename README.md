@@ -25,6 +25,7 @@ Build and run unit tests:
 ```bash
 docker build --target test -t soc-log-analyzer:test .
 docker run --rm soc-log-analyzer:test
+
 ## Author & AI-Assisted Development
 
 Maintained by **Luha** ([@Nurulluha](https://github.com/Nurulluha)) — original repository: [`Nurulluha/soc-log-analyzer`](https://github.com/Nurulluha/soc-log-analyzer).
