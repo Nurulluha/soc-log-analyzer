@@ -1,3 +1,6 @@
+# Author: Luha (@Nurulluha)
+# Source: https://github.com/Nurulluha/soc-log-analyzer
+
 import argparse
 import ipaddress
 import json
